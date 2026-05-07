@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QXChart - Bitcoin</title>
+  
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="chart-container">
+  <canvas id="main-canvas"></canvas>
+  <canvas id="price-canvas"></canvas>
+  <canvas id="time-canvas"></canvas>
+  <div id="corner"></div>
+
+  <!-- Info Panel -->
+  <div id="info-panel">
+    <div class="info-header">
+      <span class="symbol">BTC/USDT</span>
+      <span class="timeframe">1m</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Date:</span>
+      <span class="info-value" id="info-date">-</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Change:</span>
+      <span class="info-value" id="info-change">-</span>
+    </div>
+    <div class="ohlc-grid">
+      <div class="ohlc-item">
+        <div class="ohlc-label">Open</div>
+        <div class="ohlc-value" id="info-o">-</div>
+      </div>
+      <div class="ohlc-item">
+        <div class="ohlc-label">High</div>
+        <div class="ohlc-value" id="info-h">-</div>
+      </div>
+      <div class="ohlc-item">
+        <div class="ohlc-label">Low</div>
+        <div class="ohlc-value" id="info-l">-</div>
+      </div>
+      <div class="ohlc-item">
+        <div class="ohlc-label">Close</div>
+        <div class="ohlc-value" id="info-c">-</div>
+      </div>
+    </div>  </div>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <div style="color: #94a3b8; font-size: 14px;">Loading chart...</div>
+  </div>
+
+  <div id="menu-button">
+    <div class="square-menu-icon">
+      <div class="line"></div><div class="line"></div>
+      <div class="line"></div><div class="line"></div>
+    </div>
+  </div>
+
+  <div class="price-line" id="price-line"></div>
+  <div class="last-price-label" id="last-price-label">
+    <span class="price">--</span>
+    <span class="timer">--:--</span>
+  </div>
+
+  <!-- Menu Modal -->
+  <div id="menu-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Menu</div>
+        <button class="close-btn" id="menu-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="menu-item" data-action="indicators">
+          <div class="menu-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2">
+              <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+            </svg>
+          </div>
+          <span class="menu-text">Indicators</span>
+        </div>
+        <div class="menu-item" data-action="settings">
+          <div class="menu-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+          <span class="menu-text">Settings</span>
+        </div>
+        <div class="menu-item" data-action="timeframes">
+          <div class="menu-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12,6 12,12 16,14"/>            </svg>
+          </div>
+          <span class="menu-text">Timeframes</span>
+        </div>
+        <div class="menu-item" data-action="symbols">
+          <div class="menu-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span class="menu-text">Symbols</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicators Modal -->
+  <div id="indicators-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Indicators</div>
+        <button class="close-btn" id="indicators-close">×</button>
+      </div>
+      <div class="modal-body" id="indicators-list"></div>
+    </div>
+  </div>
+
+  <!-- MA Settings Panel -->
+  <div id="indicator-settings-panel" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">MA Settings</div>
+        <button class="close-btn" id="settings-panel-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <label class="settings-label">Period</label>
+          <input type="range" min="5" max="100" value="20" class="color-input" id="ma-period" style="height: 28px;">
+          <div style="text-align: center; margin-top: 6px; color: #94a3b8;" id="ma-period-value">20</div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">Color</label>
+          <input type="color" class="color-input" id="ma-color" value="#4dffcc">
+        </div>
+        <div style="margin-top: 24px; text-align: center;">
+          <button id="apply-ma-settings" class="timeframe-btn" style="width: 100%; padding: 14px;">Apply</button>
+        </div>
+      </div>    </div>
+  </div>
+
+  <!-- Donchian Settings Panel -->
+  <div id="donchian-settings-panel" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Donchian Signals Settings</div>
+        <button class="close-btn" id="donchian-settings-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <label class="settings-label">Donchian Length</label>
+          <input type="range" min="10" max="100" value="30" class="color-input" id="donchian-length" style="height: 28px;">
+          <div style="text-align: center; margin-top: 6px; color: #94a3b8;" id="donchian-length-value">30</div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">MA Length</label>
+          <input type="range" min="3" max="50" value="8" class="color-input" id="donchian-ma" style="height: 28px;">
+          <div style="text-align: center; margin-top: 6px; color: #94a3b8;" id="donchian-ma-value">8</div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">Buy Color</label>
+          <input type="color" class="color-input" id="donchian-buy-color" value="#1ecb4f">
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">Sell Color</label>
+          <input type="color" class="color-input" id="donchian-sell-color" value="#e02424">
+        </div>
+        <div style="margin-top: 24px; text-align: center;">
+          <button id="apply-donchian-settings" class="timeframe-btn" style="width: 100%; padding: 14px;">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Settings</div>
+        <button class="close-btn" id="settings-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <label class="settings-label">Chart Background Color</label>
+          <input type="color" class="color-input" id="bg-color" value="#0f172a">
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">Bullish Candle Color</label>          <input type="color" class="color-input" id="up-color" value="#00C510">
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">Bearish Candle Color</label>
+          <input type="color" class="color-input" id="down-color" value="#ff0000">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeframes Modal -->
+  <div id="timeframes-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Timeframes</div>
+        <button class="close-btn" id="timeframes-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="timeframes-grid" id="timeframes-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Symbols Modal -->
+  <div id="symbols-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Symbols</div>
+        <button class="close-btn" id="symbols-close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-container">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input type="text" class="search-input" id="symbol-search" placeholder="Search symbols...">
+        </div>
+        <div class="symbols-list" id="symbols-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== -->
+<!-- External JavaScript Files (Loaded in Dependency Order) -->
+<!-- ====================== -->
+<script src="config.js"></script>
+<script src="scales.js"></script>
+<script src="renderers.js"></script>
+<script src="modal-manager.js"></script><script src="ultrachart.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
